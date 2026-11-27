@@ -1,0 +1,9 @@
+{
+  "currency": "BRL",
+  "timeZone": "America/Sao_Paulo",
+  "defaultBasePerKwh": 0.71,
+  "months": {
+    "2026-01": { "basePerKwh": 0.73, "flagPer100Kwh": 2.50, "flag": "Illustrative yellow" }
+  },
+  "note": "Fictional rates for the reference project. Replace with the applicable rates and periods from public sources or your bill."
+}

@@ -1,0 +1,45 @@
+name: watttrack
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.22
+    user: '${PZEM_UID:?Run node scripts/setup.cjs}:${PZEM_GID:?Run node scripts/setup.cjs}'
+    entrypoint: [mosquitto, -c, /opt/pzem-mqtt/mosquitto.conf]
+    restart: unless-stopped
+    ports:
+      - '${PZEM_MQTT_BIND:-127.0.0.1}:${PZEM_MQTT_PORT:-1883}:1883'
+    volumes:
+      - ./stack/mosquitto/mosquitto.conf:/opt/pzem-mqtt/mosquitto.conf:ro
+      - ./runtime/broker:/opt/pzem-mqtt/auth:ro
+      - ./runtime/broker-data:/opt/pzem-mqtt/data
+  influxdb:
+    image: influxdb:2.10.1
+    restart: unless-stopped
+    volumes:
+      - influx-data:/var/lib/influxdb2
+      - influx-config:/etc/influxdb2
+  node-red:
+    image: nodered/node-red:4.1.1-debian
+    user: '${PZEM_UID:?Run node scripts/setup.cjs}:${PZEM_GID:?Run node scripts/setup.cjs}'
+    entrypoint: [sh, /opt/pzem/node-red/launch.sh]
+    restart: unless-stopped
+    depends_on: [mosquitto, influxdb]
+    ports:
+      - '127.0.0.1:${PZEM_DASHBOARD_PORT:-1880}:1880'
+    environment:
+      PZEM_INFLUX_URL: http://influxdb:8086
+      PZEM_MQTT_HOST: mosquitto
+      PZEM_MQTT_PORT: '1883'
+      PZEM_SECRETS_FILE: /run/pzem/secrets.json
+      PZEM_OPTIONAL_TARIFFS: /opt/pzem/config/tariffs.json
+      PZEM_DATA_DIR: /data
+      PZEM_NODE_RED_BIN: /usr/src/node-red/node_modules/node-red/red.js
+      PZEM_NPM_DIR: /usr/src/node-red/node_modules
+    volumes:
+      - ./stack/node-red:/opt/pzem/node-red:ro
+      - ./scripts:/opt/pzem/scripts:ro
+      - ./runtime/node-red:/data
+      - ./runtime/secrets.json:/run/pzem/secrets.json:ro
+      - ./runtime/config:/opt/pzem/config:ro
+volumes:
+  influx-data:
+  influx-config:

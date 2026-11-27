@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>WattTrack | Energy monitor</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">ϟ</span><div><strong>WattTrack</strong><span>Energy monitor</span></div></div>
+      <div class="header-right"><span id="provenance" class="provenance" hidden>Synthetic example data</span><span id="connection" class="connection">Connecting</span></div>
+    </div>
+  </header>
+  <main>
+    <div class="page-heading"><div><h1 id="page-title">Energy overview</h1><p id="meter">Waiting for meter information</p></div><span id="refresh-time" class="secondary"></span></div>
+    <nav class="tabs" aria-label="Dashboard views">
+      <button type="button" data-view="overview" aria-current="page">Overview</button>
+      <button type="button" data-view="history">History</button>
+      <button type="button" data-view="patterns">Monthly &amp; patterns</button>
+    </nav>
+    <div id="error" class="notice" role="status" hidden></div>
+    <div id="alerts" class="notice" role="status" hidden></div>
+    <section id="overview" class="view" aria-labelledby="page-title">
+      <div id="cards" class="cards" aria-label="Latest meter readings"></div>
+      <div class="grid overview-grid">
+        <section class="panel chart-panel" aria-labelledby="power-title">
+          <div class="panel-heading"><div><h2 id="power-title">Active power</h2><p>Last 24 hours · 5-minute averages</p></div><span class="legend"><i></i> Watts</span></div>
+          <canvas id="power-chart" aria-label="Line chart of active power in watts for the last 24 hours" role="img"></canvas>
+        </section>
+        <section class="panel coverage" aria-labelledby="coverage-title">
+          <div class="panel-heading"><div><h2 id="coverage-title">Energy recorded</h2><p>Last 24 hours</p></div></div>
+          <div class="energy-big"><strong id="energy-total">—</strong><span>kWh</span></div>
+          <dl class="measure-list"><div><dt>Estimated energy cost</dt><dd id="overview-cost">—</dd></div><div><dt>Missing interval time</dt><dd id="gap-time">—</dd></div><div><dt>Counter decreases</dt><dd id="resets">—</dd></div></dl>
+          <p class="footnote">Energy totals use valid counter intervals between successive readings.</p>
+        </section>
+      </div>
+      <section class="panel climate" aria-labelledby="climate-title"><div class="panel-heading"><div><h2 id="climate-title">Ambient conditions</h2><p>Optional DHT telemetry</p></div></div><div id="climate-cards" class="climate-cards"></div></section>
+    </section>
+    <section id="history" class="view" aria-labelledby="page-title" hidden>
+      <section class="panel chart-panel"><div class="panel-heading filters"><div><h2 id="history-title">Metric trend</h2><p id="history-caption"></p></div><div class="selectors"><label>Metric <select id="metric-filter"></select></label><label>Range <select id="range-filter"><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option><option value="31d">Last 31 days</option><option value="365d">Last 365 days</option></select></label></div></div>
+      <canvas id="history-chart" aria-label="Trend for the selected metric and time range" role="img"></canvas><div id="history-stats" class="history-stats"></div></section>
+      <section class="panel"><div class="panel-heading"><div><h2>Metrics for this range</h2><p>Power, voltage, current, temperature and humidity use populated bucket averages.</p></div></div><div class="table-wrap"><table><thead><tr><th scope="col">Metric</th><th scope="col">Latest</th><th scope="col">Low</th><th scope="col">Mean</th><th scope="col">High</th></tr></thead><tbody id="metrics-table"></tbody></table></div></section>
+    </section>
+    <section id="patterns" class="view" aria-labelledby="page-title" hidden>
+      <section class="panel chart-panel"><div class="panel-heading"><div><h2>Monthly energy</h2><p>Last 365 days · measured intervals · first and current months may be partial</p></div><span class="legend"><i></i> kWh</span></div><canvas id="monthly-chart" aria-label="Bar chart of observed energy by month" role="img"></canvas><div id="comparison" class="history-stats"></div></section>
+      <section class="panel"><div class="panel-heading"><div><h2>Weekly usage pattern</h2><p>Average observed energy per populated hourly bin · weekday × hour</p></div></div><div id="heatmap" class="heatmap-wrap"></div><p class="footnote">Blank squares indicate no observed intervals. Hour labels follow the dashboard time zone.</p></section>
+      <section class="panel"><div class="panel-heading"><div><h2>Monthly cost estimate</h2><p id="tariff-caption"></p></div></div><div id="cost-table" class="table-wrap"></div></section>
+    </section>
+    <footer><span>WattTrack</span><span id="footer-zone">UTC</span></footer>
+  </main>
+</body>
+</html>

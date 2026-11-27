@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 630" role="img" aria-labelledby="title desc">
+  <title id="title">WattTrack legacy PZEM UART reference</title>
+  <desc id="desc">Low-voltage two-way UART between an ESP and an identified 5 V legacy optocoupled PZEM using a TXU0202. A separate conceptual enclosure and current transformer diagram represents the mains side.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#087153"/></marker>
+  </defs>
+  <style>
+    text {font-family:system-ui,sans-serif;fill:#153330} .title{font-size:25px;font-weight:700}
+    .heading{font-size:19px;font-weight:700} .body{font-size:15px} .small{font-size:13px;fill:#405a55}
+    .pin{font-size:14px;font-weight:650} .uart{fill:none;stroke:#087153;stroke-width:2;marker-end:url(#arrow)}
+    .wire{fill:none;stroke:#3b5550;stroke-width:2} .power{fill:none;stroke:#a86d27;stroke-width:2}
+    .concept{fill:none;stroke:#a35532;stroke-width:2;stroke-dasharray:5 5}
+  </style>
+  <rect width="1100" height="630" rx="14" fill="#f3f7f4"/>
+  <text x="26" y="38" class="title">Legacy PZEM UART reference</text>
+  <rect x="24" y="56" width="1052" height="358" rx="12" fill="#fcfefd" stroke="#9dbcb1"/>
+  <text x="44" y="84" class="heading">Low-voltage serial side</text>
+  <text x="44" y="108" class="small">Use the connector labels and supplier documentation for the exact meter. Directions are relative to each device.</text>
+  <text x="405" y="147" class="pin">3.3 V from ESP rail</text>
+  <text x="678" y="147" class="pin">Regulated 5 V for serial side</text>
+  <path d="M460 155 V207 M460 166 H243 V207 M460 166 H516 V207" class="power"/>
+  <path d="M720 155 V181 H608 V207 M720 181 H926 V207" class="power"/>
+  <circle cx="460" cy="166" r="3" fill="#a86d27"/><circle cx="720" cy="181" r="3" fill="#a86d27"/>
+  <rect x="53" y="207" width="251" height="127" rx="9" fill="#e7f5ee" stroke="#97b7ac"/>
+  <rect x="399" y="207" width="270" height="127" rx="9" fill="#e7f5ee" stroke="#97b7ac"/>
+  <rect x="762" y="207" width="268" height="127" rx="9" fill="#e7f5ee" stroke="#97b7ac"/>
+  <text x="69" y="231" class="heading">ESP</text>
+  <text x="243" y="226" text-anchor="middle" class="small">3V3</text>
+  <text x="69" y="265" class="body">GPIO12 / GPIO17</text><text x="294" y="265" text-anchor="end" class="pin">TX</text>
+  <text x="69" y="306" class="body">GPIO14 / GPIO16</text><text x="294" y="306" text-anchor="end" class="pin">RX</text>
+  <text x="457" y="224" text-anchor="middle" class="small">VCCA</text>
+  <text x="516" y="224" text-anchor="middle" class="small">OE</text>
+  <text x="608" y="224" text-anchor="middle" class="small">VCCB</text>
+  <text x="534" y="247" text-anchor="middle" class="heading">TXU0202</text>
+  <text x="411" y="265" class="pin">A1</text><text x="657" y="265" text-anchor="end" class="pin">B1Y</text>
+  <text x="411" y="306" class="pin">A2Y</text><text x="657" y="306" text-anchor="end" class="pin">B2</text>
+  <path d="M440 260 H620" class="uart"/><path d="M626 301 H455" class="uart"/>
+  <text x="784" y="231" class="heading">PZEM serial header</text>
+  <text x="970" y="251" class="small">+5 V</text>
+  <text x="774" y="265" class="pin">RX</text><text x="774" y="306" class="pin">TX</text>
+  <text x="816" y="265" class="small">Optocoupler input</text><text x="816" y="306" class="small">With 5 V pull-up on this topology</text>
+  <path d="M304 260 H399 M669 260 H762" class="uart"/>
+  <path d="M762 301 H669 M399 301 H304" class="uart"/>
+  <path d="M177 334 V360 H902 V334 M534 334 V360" class="wire"/>
+  <circle cx="534" cy="360" r="3" fill="#3b5550"/>
+  <text x="542" y="354" class="small">Common low-voltage GND</text>
+  <text x="44" y="391" class="small">Place a 100 nF bypass capacitor from each TXU supply to low-voltage GND. Never connect this GND to the mains side.</text>
+  <rect x="24" y="435" width="1052" height="166" rx="12" fill="#fff4e7" stroke="#c7906e"/>
+  <text x="44" y="466" class="heading">Mains and current sensing · conceptual</text>
+  <rect x="53" y="483" width="242" height="48" rx="6" fill="#fae7d6" stroke="#c7906e"/>
+  <rect x="427" y="483" width="248" height="48" rx="6" fill="#fae7d6" stroke="#c7906e"/>
+  <rect x="774" y="483" width="256" height="48" rx="6" fill="#fae7d6" stroke="#c7906e"/>
+  <text x="174" y="513" text-anchor="middle" class="body">Monitored AC circuit</text>
+  <text x="551" y="513" text-anchor="middle" class="body">Meter voltage sensing</text>
+  <text x="902" y="513" text-anchor="middle" class="body">Matched external CT, if fitted</text>
+  <path d="M295 507 H427 M675 507 H774" class="concept"/>
+  <text x="44" y="565" class="body">Mains and CT installation is for a qualified electrician, with the equipment de-energized.</text>
+  <text x="44" y="584" class="small">This view omits terminals, conductor routing, protection and enclosure details.</text>
+</svg>

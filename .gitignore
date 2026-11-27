@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+runtime/
+.local/
+node_modules/
+.pio/
+firmware/include/local_config.h
+stack/tariffs.json
+*.log
+*.pem
+*.key
+compose.override.yaml
+compose.override.yml
+compose.local.yaml
+*.bundle

@@ -1,0 +1,27 @@
+# Agent-assisted deployment
+
+Use the [manual Linux guide](linux-setup.md) as the baseline. Record the scope, private endpoint, changes and verification for the operator. Keep identifying details and credentials in the operator's private environment.
+
+## Confirm the host and access
+
+1. Ask the operator for the target hostname or IP, distribution and architecture, SSH user and authentication method, and the intended demo or meter mode. Ask which checkout path and private interfaces are authorized. Confirm whether an existing installation may be inspected and whether this is a new setup or an update.
+2. Verify the SSH host key using a previously trusted entry or a fingerprint supplied through an independent channel such as the server console. An entry returned over SSH only identifies what the network presented. Stop on a changed or unverified key. Use a preauthorized local key or an interactive SSH login in the operator's terminal. Let the operator enter any password, PIN or key passphrase there. Keep credentials out of chat, command arguments, logs, screenshots and Git.
+3. Start with read-only checks. Confirm the host name and private network addresses with the operator. Review `cat /etc/os-release`, `uname -m`, `id`, `ss -ltn`, `docker context show`, `docker compose ls` and existing service names as available. Inspect target-path permissions, space and ownership. Check privileges you will actually need. Stop if the host or directory differs from the authorized target.
+
+## Install the stack
+
+1. Confirm commands requiring elevated privileges or network exposure before applying them. Use an isolated checkout and explicit Compose project name, and forecast ports, mounts and volumes. Keep the dashboard and broker on loopback for the synthetic test. Identify any existing service occupying a planned port and select an available port. Preserve existing services, configurations and databases.
+2. Make the repository available to the authorized host using the operator's approved transfer method, for example a local Git bundle of the reviewed checkout. The operator can verify the transferred commit with `git rev-parse HEAD`. Check for local changes and take protected backups for an authorized update. Use a new directory if an existing checkout or an unrelated project would be affected.
+3. Follow [Linux setup](linux-setup.md). Run local setup as the checkout owner. Preserving the same path, mode, device and Compose project makes repeat setup idempotent. Use `docker compose -p <project> config --quiet`, then start the isolated services. Check all containers, broker connection, dashboard authentication and the editor. Use a separate synthetic checkout/project for the [end-to-end demo](linux-setup.md#3-start-the-stack-and-verify-it) and exercise the overview, history, heatmap and optional cost. Read runtime logs locally and summarize status without recording secrets or meter values.
+4. For a physical meter, configure a clean meter project on an approved private address. Confirm the broker bind address, port and firewall scope with the operator before you change them. Keep the dashboard reachable through loopback or a verified SSH tunnel. Document what to restore if a change fails.
+
+## Configure and flash the ESP
+
+1. Ask for the exact ESP module/development board and PZEM model/revision. Confirm the supplier's UART and CT specs and whether the pins match a supported environment. Use the [hardware guide](hardware.md). The electrician handles mains and CT installation with the equipment de-energized. Keep the software-only test independent of that work.
+2. Dry-compile the matching example. Make `firmware/include/local_config.h` from the example, use the approved broker hostname/device ID, and let the operator enter Wi-Fi and MQTT secrets in a local editor. Verify with `git check-ignore firmware/include/local_config.h`. Recompile locally and keep `.pio` output private. Broker and firmware credentials are entered locally. Keep the password out of command history and serial output.
+3. Ask the operator to connect the ESP by USB when ready. Compare `pio device list` before and after connection. Match the new port, USB hardware ID and the physical board. Prefer the stable name from `/dev/serial/by-id/` where available. Check permissions with `stat` and `id`. Confirm any group or udev change explicitly. Ask for authorization for that specific board, port and build immediately before uploading, even if compilation was authorized. Record bootloader and existing firmware recovery steps with the operator.
+4. Run the upload from [the firmware guide](hardware.md#compile-and-connect) for the verified environment and port. Check safe serial status, successful Wi-Fi/MQTT connection and valid fresh samples appearing in the authenticated dashboard. After the electrician confirms installation, verify that the intended measurements change plausibly and that history updates. Record service and measurement status without including private readings or screenshots.
+
+## Rollback and handoff
+
+On failure, stop the dedicated stack with `docker compose -p <project> down`, preserve the volumes and private files, and restore the previous approved configuration, ports and firewall state. Revert ESP firmware only with the operator's authorization and known recovery image. Report the installed commit, service status, checks performed, what remains unverified, how to stop and restart, and where the operator can find credentials locally. Treat database or volume deletion as a separate irreversible action.

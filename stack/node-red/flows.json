@@ -1,0 +1,154 @@
+[
+  {
+    "id": "a7e4b10c4200f001",
+    "type": "tab",
+    "label": "WattTrack reference",
+    "disabled": false,
+    "info": "Authenticated MQTT ingestion and dashboard from InfluxDB. Use the bundled settings and service module."
+  },
+  {
+    "id": "a7e4b10c4200f002",
+    "type": "mqtt-broker",
+    "name": "Reference broker",
+    "broker": "${PZEM_MQTT_HOST}",
+    "port": "${PZEM_MQTT_PORT}",
+    "clientid": "watttrack-reader",
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoConnect": true
+  },
+  {
+    "id": "a7e4b10c4200f003",
+    "type": "mqtt in",
+    "z": "a7e4b10c4200f001",
+    "name": "Namespaced metrics",
+    "topic": "pzem/ref/+/+",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "a7e4b10c4200f002",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 170,
+    "y": 100,
+    "wires": [
+      [
+        "a7e4b10c4200f004"
+      ]
+    ]
+  },
+  {
+    "id": "a7e4b10c4200f004",
+    "type": "function",
+    "z": "a7e4b10c4200f001",
+    "name": "Validate and queue Influx writes",
+    "func": "global.get(\"energyService\").enqueue(msg.topic, msg.payload, msg.retain, (text) => node.warn(text));\nreturn null;",
+    "outputs": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 430,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "a7e4b10c4200f005",
+    "type": "http in",
+    "z": "a7e4b10c4200f001",
+    "name": "/",
+    "url": "/",
+    "method": "get",
+    "upload": false,
+    "skipBodyParsing": false,
+    "x": 170,
+    "y": 200,
+    "wires": [
+      [
+        "a7e4b10c4200f00a"
+      ]
+    ]
+  },
+  {
+    "id": "a7e4b10c4200f006",
+    "type": "http in",
+    "z": "a7e4b10c4200f001",
+    "name": "/styles.css",
+    "url": "/styles.css",
+    "method": "get",
+    "upload": false,
+    "skipBodyParsing": false,
+    "x": 170,
+    "y": 250,
+    "wires": [
+      [
+        "a7e4b10c4200f00a"
+      ]
+    ]
+  },
+  {
+    "id": "a7e4b10c4200f007",
+    "type": "http in",
+    "z": "a7e4b10c4200f001",
+    "name": "/app.js",
+    "url": "/app.js",
+    "method": "get",
+    "upload": false,
+    "skipBodyParsing": false,
+    "x": 170,
+    "y": 300,
+    "wires": [
+      [
+        "a7e4b10c4200f00a"
+      ]
+    ]
+  },
+  {
+    "id": "a7e4b10c4200f008",
+    "type": "http in",
+    "z": "a7e4b10c4200f001",
+    "name": "/api/report",
+    "url": "/api/report",
+    "method": "get",
+    "upload": false,
+    "skipBodyParsing": false,
+    "x": 170,
+    "y": 350,
+    "wires": [
+      [
+        "a7e4b10c4200f00a"
+      ]
+    ]
+  },
+  {
+    "id": "a7e4b10c4200f00a",
+    "type": "function",
+    "z": "a7e4b10c4200f001",
+    "name": "Serve dashboard or query InfluxDB",
+    "func": "try {\n    node.send(await global.get(\"energyService\").handleHttp(msg));\n} catch {\n    msg.statusCode = 500;\n    msg.payload = \"Unexpected dashboard error\";\n    node.send(msg);\n}\nreturn null;",
+    "outputs": 1,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 440,
+    "y": 260,
+    "wires": [
+      [
+        "a7e4b10c4200f00b"
+      ]
+    ]
+  },
+  {
+    "id": "a7e4b10c4200f00b",
+    "type": "http response",
+    "z": "a7e4b10c4200f001",
+    "name": "Dashboard response",
+    "statusCode": "",
+    "headers": {},
+    "x": 720,
+    "y": 260,
+    "wires": []
+  }
+]
