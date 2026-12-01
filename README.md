@@ -4,9 +4,13 @@
 
 WattTrack reads a legacy Peacefair PZEM-004T meter and sends measurements over MQTT to Node-RED. InfluxDB stores the data behind a dashboard for recent readings, metric history, monthly consumption, time-of-week patterns and optional estimated energy charges. Use the synthetic demo to try the whole stack before connecting hardware. Automatic RGE tariffs and ntfy silence alerts are [optional](docs/linux-setup.md#official-rge-rates-and-optional-ntfy).
 
-![WattTrack overview rendered from synthetic MQTT messages](docs/screenshots/overview.png)
+## Dashboard screenshots
 
-[Metric history screenshot](docs/screenshots/history.png) · [Monthly, heatmap and cost screenshot](docs/screenshots/monthly-patterns.png). All screenshots show the running reference dashboard with generated telemetry.
+![WattTrack overview with synthetic data](docs/screenshots/overview.png)
+
+The [gallery](docs/screenshots/README.md) shows the current Raspberry Pi dashboard layout in Node-RED Dashboard 2.0, rendered locally with synthetic data. No household data was used. The standalone demo in this repository uses a separate, lightweight dashboard.
+
+[Energy costs](docs/screenshots/costs.png) · [Consumption history](docs/screenshots/history-kwh.png) · [Temperature and humidity](docs/screenshots/dht.png) · [All eight screenshots](docs/screenshots/README.md)
 
 ## Start with the demo
 
