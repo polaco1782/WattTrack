@@ -5,9 +5,9 @@
 | Observed in the local firmware | The original code targets NodeMCU v2 ESP8266, reads PZEM legacy UART via `Serial`, publishes numeric MQTT fields in V, A, W and Wh with QoS 1/retain, and includes DHT22 data. |
 | Observed in local dashboard code and configuration | The flow and supporting modules use MQTT, InfluxDB/Flux and a Node-RED dashboard. They include energy and per-metric history, monthly consumption, time-of-week views, cost and ANEEL flag logic, ambient telemetry and optional health notifications. Some extensive views use separate archive preprocessing. The live server's effective configuration remains unverified. |
 | Inferred from the serial library and documentation | The original meter appears to speak the pre-Modbus PZEM-004T protocol. Its exact PCB revision, connector pin order, rated CT and physical level interface need confirmation. |
-| Chosen for this reference | Standalone ESP8266 and ESP32 examples, a new MQTT namespace, core Node-RED nodes with a self-contained frontend, a fresh InfluxDB bucket and broker, conservative gap/reset handling, optional manually entered rates and in-dashboard alerts. |
+| Chosen for this reference | Standalone ESP8266 and ESP32 examples, a new MQTT namespace, core Node-RED nodes with a self-contained frontend, a fresh InfluxDB bucket and broker, conservative gap/reset handling, optional manually entered or official RGE rates and local or opt-in silence alerts. |
 
-The reference retains the dashboard's main views and adds a software-only, reproducible synthetic path. Monthly and weekly views query the new bucket directly. They use the installer's own measurements once installed, and the optional estimator reads local monthly settings. Ambient telemetry uses the same publisher contract as the meter. Existing deployment artifacts and household data remain outside the repository. Automatic tariff synchronization and external notification delivery are outside this implementation.
+The reference retains the dashboard's main views and adds a software-only, reproducible synthetic path. Monthly and weekly views query the new bucket directly. They use the installer's own measurements once installed, and the optional estimator reads local monthly settings. Ambient telemetry uses the same publisher contract as the meter. Existing deployment artifacts and household data remain outside the repository. Official RGE tariff synchronization and ntfy silence notification delivery are opt-in; neither is used by the synthetic demo.
 
 ## Dependencies and source material
 
@@ -25,4 +25,4 @@ No third-party implementation source, library archive, vendor PDF, container ima
 | MQTT.js (test tooling and Node-RED dependency) | 5.14.1 in the native test | [MIT](https://github.com/mqttjs/MQTT.js/blob/main/LICENSE.md) |
 | Playwright (browser test) | 1.58.2 | [Apache-2.0](https://github.com/microsoft/playwright/blob/main/LICENSE) |
 
-The original reference source here is prepared for private review. The owner can select a repository license before public distribution and review upstream obligations if distributing firmware binaries or other bundled dependencies.
+The repository does not grant an open-source license. Review applicable upstream obligations before distributing firmware binaries or bundling dependencies.

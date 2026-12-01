@@ -80,3 +80,5 @@ footer { border-top: 1px solid #ccdcd4; margin-top: 23px; padding-top: 12px; dis
 :focus-visible { outline: 3px solid #227a51; outline-offset: 3px; }
 @media (max-width: 740px) { .header-inner, main { width: calc(100% - 26px); } main { padding-top: 25px; } .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .overview-grid { grid-template-columns: minmax(0, 1fr); } .page-heading { align-items: flex-start; flex-direction: column; gap: 5px; } .filters { flex-wrap: wrap; } .panel { padding: 15px; } }
 @media (max-width: 390px) { .header-right { gap: 4px; align-items: flex-end; flex-direction: column; } .tabs { gap: 15px; } .card-value { font-size: 26px; } }
+
+.tariff-notice { border-inline-start: 4px solid #b87918; padding: .6rem .8rem; }

@@ -2,7 +2,7 @@
 
 **DIY energy monitoring with PZEM, ESP and Node-RED**
 
-WattTrack reads a legacy Peacefair PZEM-004T meter and sends measurements over MQTT to Node-RED. InfluxDB stores the data behind a dashboard for recent readings, metric history, monthly consumption, time-of-week patterns and optional estimated energy charges. Use the synthetic demo to try the whole stack before connecting hardware.
+WattTrack reads a legacy Peacefair PZEM-004T meter and sends measurements over MQTT to Node-RED. InfluxDB stores the data behind a dashboard for recent readings, metric history, monthly consumption, time-of-week patterns and optional estimated energy charges. Use the synthetic demo to try the whole stack before connecting hardware. Automatic RGE tariffs and ntfy silence alerts are [optional](docs/linux-setup.md#official-rge-rates-and-optional-ntfy).
 
 ![WattTrack overview rendered from synthetic MQTT messages](docs/screenshots/overview.png)
 

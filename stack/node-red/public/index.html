@@ -48,7 +48,8 @@
     <section id="patterns" class="view" aria-labelledby="page-title" hidden>
       <section class="panel chart-panel"><div class="panel-heading"><div><h2>Monthly energy</h2><p>Last 365 days · measured intervals · first and current months may be partial</p></div><span class="legend"><i></i> kWh</span></div><canvas id="monthly-chart" aria-label="Bar chart of observed energy by month" role="img"></canvas><div id="comparison" class="history-stats"></div></section>
       <section class="panel"><div class="panel-heading"><div><h2>Weekly usage pattern</h2><p>Average observed energy per populated hourly bin · weekday × hour</p></div></div><div id="heatmap" class="heatmap-wrap"></div><p class="footnote">Blank squares indicate no observed intervals. Hour labels follow the dashboard time zone.</p></section>
-      <section class="panel"><div class="panel-heading"><div><h2>Monthly cost estimate</h2><p id="tariff-caption"></p></div></div><div id="cost-table" class="table-wrap"></div></section>
+      <section class="panel"><div class="panel-heading"><div><h2>Monthly cost estimate</h2><p id="tariff-caption"></p></div></div><p id="tariff-notice" class="tariff-notice" role="status" hidden></p>
+      <div id="cost-table" class="table-wrap"></div></section>
     </section>
     <footer><span>WattTrack</span><span id="footer-zone">UTC</span></footer>
   </main>

@@ -2,6 +2,7 @@
 
 const { readFileSync } = require('node:fs');
 const path = require('node:path');
+const { makeTariffService, silenceMonitor } = require('./optional-services.cjs');
 
 const metrics = Object.freeze({
   power: { label: 'Active power', unit: 'W', max: 100000 },
@@ -32,7 +33,10 @@ function loadConfig() {
       if (error.code !== 'ENOENT') throw Error('The optional tariff file is unreadable or has invalid JSON.');
     }
   }
-  const timeZone = process.env.PZEM_TIME_ZONE || tariffs?.timeZone || 'UTC';
+  const autoRge = !secrets.demo && process.env.PZEM_RGE_AUTO === '1';
+  if (autoRge) tariffs = null; // No illustrative/manual fallback in the official mode.
+  const timeZone = process.env.PZEM_TIME_ZONE || (autoRge ? 'America/Sao_Paulo' : tariffs?.timeZone) || 'UTC';
+  if (autoRge && timeZone !== 'America/Sao_Paulo') throw Error('RGE automatic rates require America/Sao_Paulo.');
   if (!['UTC', 'America/Sao_Paulo'].includes(timeZone) || (tariffs?.timeZone && tariffs.timeZone !== timeZone)) {
     throw Error('Choose UTC or America/Sao_Paulo consistently for both dashboard and tariff calendar.');
   }
@@ -47,7 +51,12 @@ function loadConfig() {
   if (![staleSeconds, highPower].every((n) => Number.isFinite(n) && n >= 0)) {
     throw Error('Alert limits must be nonnegative finite numbers.');
   }
-  return { ...secrets, timeZone, tariffs, gapMs: secrets.demo ? 5400000 : 60000, staleSeconds, highPower };
+  const dataDir = process.env.PZEM_DATA_DIR || '/data';
+  const rge = autoRge ? makeTariffService(dataDir) : null;
+  const silence = !secrets.demo && process.env.PZEM_NTFY_TOPIC
+    ? silenceMonitor({ dataDir, device: secrets.device, topic: process.env.PZEM_NTFY_TOPIC, token: secrets.ntfyToken })
+    : null;
+  return { ...secrets, timeZone, tariffs, rge, silence, gapMs: secrets.demo ? 5400000 : 60000, staleSeconds, highPower };
 }
 
 function validRate(value) {
@@ -134,6 +143,7 @@ async function flush(report) {
 }
 
 function enqueue(topic, payload, retained, report) {
+  try { config().silence?.observe(topic, payload, retained); } catch { report('Could not rearm WattTrack silence alert.'); }
   const line = normalize(topic, payload, retained);
   if (!line) {
     if (!retained) ingestStats.rejected++;
@@ -208,9 +218,10 @@ function collect(rows) {
 }
 
 function summarize(data, now, window) {
-  const { timeZone, tariffs, gapMs, staleSeconds, highPower, demo, device } = config();
+  const { timeZone, tariffs, rge, gapMs, staleSeconds, highPower, demo, device } = config();
+  const pricing = rge?.pricing();
   const formatter = new Intl.DateTimeFormat('en-CA', {
-    timeZone, year: 'numeric', month: '2-digit', weekday: 'short', hour: '2-digit', hourCycle: 'h23',
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', hourCycle: 'h23',
   });
   const monthFor = (at) => {
     const parts = Object.fromEntries(formatter.formatToParts(at).map(({ type, value }) => [type, value]));
@@ -227,6 +238,7 @@ function summarize(data, now, window) {
       if (++month === 13) { month = 1; year++; }
     }
   }
+  const quotes = new Map();
   const heat = {};
   const coverage = { observedWh: null, uncoveredMs: 0, decreases: 0 };
   for (const row of data.rows) {
@@ -239,7 +251,17 @@ function summarize(data, now, window) {
     const monthData = months[month] ?? { month, observedWh: 0, buckets: 0, estimatedCost: null, flag: null };
     monthData.observedWh = (monthData.observedWh ?? 0) + row.observed;
     monthData.buckets++;
-    if (tariffs) {
+    if (pricing) {
+      const day = month + '-' + parts.day;
+      if (!quotes.has(day)) quotes.set(day, pricing(day));
+      const rate = quotes.get(day);
+      monthData.missingTariff ||= rate.price === null;
+      monthData.missingTax ||= rate.price !== null && rate.gross === null;
+      if (rate.flag && monthData.flag !== 'Mixed') monthData.flag = monthData.flag && monthData.flag !== rate.flag ? 'Mixed' : rate.flag;
+      monthData.estimatedCost = monthData.missingTariff ? null : (monthData.estimatedCost ?? 0) + row.observed * rate.price / 1000;
+      monthData.estimatedCostWithTaxes = monthData.missingTariff || monthData.missingTax ? null
+        : (monthData.estimatedCostWithTaxes ?? 0) + row.observed * rate.gross / 1000;
+    } else if (tariffs) {
       const rate = tariffs.months[month];
       const price = (rate?.basePerKwh ?? tariffs.defaultBasePerKwh) + (rate?.flagPer100Kwh ?? 0) / 100;
       monthData.estimatedCost = monthData.observedWh * price / 1000;
@@ -259,7 +281,7 @@ function summarize(data, now, window) {
   if (staleSeconds && (age === null || age > staleSeconds)) alerts.push('Energy counter is stale or unavailable.');
   if (highPower && power && now - power.at <= gapMs && power.value >= highPower) alerts.push('Active power exceeds the configured threshold.');
   return { ...data, months: Object.values(months), heat, coverage, device, demo, timeZone, age,
-    stale: age === null || age * 1000 > gapMs, tariffs: !!tariffs, alerts, ingest: { ...ingestStats } };
+    stale: age === null || age * 1000 > gapMs, tariffs: !!(tariffs || rge), autoRge: !!rge, alerts, ingest: { ...ingestStats } };
 }
 
 async function report(window) {
@@ -304,4 +326,13 @@ async function handleHttp(msg) {
   return msg;
 }
 
-module.exports = { enqueue, handleHttp, config, normalize, buildQuery, parseCsv, collect, summarize };
+async function refreshTariffs() {
+  const rge = config().rge;
+  if (!rge) return null;
+  const ok = await rge.refresh();
+  cache.clear();
+  return ok;
+}
+async function checkSilence() { return (await config().silence?.check()) ?? false; }
+
+module.exports = { refreshTariffs, checkSilence, enqueue, handleHttp, config, normalize, buildQuery, parseCsv, collect, summarize };

@@ -155,8 +155,9 @@ function showOverview(data) {
   byId('energy-total').textContent = format(populated ? data.coverage.observedWh / 1000 : null, 2);
   byId('gap-time').textContent = populated || data.coverage.uncoveredMs ? `${format(data.coverage.uncoveredMs / 60000, 1)} min` : '—';
   byId('resets').textContent = format(data.latest.energy ? data.coverage.decreases : null);
-  byId('overview-cost').textContent = data.tariffs && populated
-    ? currency.format(data.months.reduce((sum, m) => sum + m.estimatedCost, 0)) : data.tariffs ? '—' : 'Off';
+  const billable = data.months.filter(m => m.observedWh !== null);
+  byId('overview-cost').textContent = data.tariffs && populated && billable.every(m => Number.isFinite(m.estimatedCost))
+    ? currency.format(billable.reduce((sum, m) => sum + m.estimatedCost, 0)) : data.tariffs ? '—' : 'Off';
   trend(byId('power-chart'), data, 'power');
 }
 
@@ -227,16 +228,24 @@ function showPatterns(data) {
     statistic('Missing interval time', `${format(data.coverage.uncoveredMs / 3600000, 1)} h`)];
   byId('comparison').replaceChildren(...comparison);
   displayHeatmap(data.heat);
-  byId('tariff-caption').textContent = data.tariffs ? 'Configured BRL rates and flag add-ons. Taxes and fees are outside this estimate.' : 'Disabled. Add a local tariff file to estimate energy charges.';
+  byId('tariff-caption').textContent = data.autoRge
+    ? 'RGE B1 residential estimates: ANEEL tariff and flag, plus confirmed 2026 taxes where available. Excludes other bill charges.'
+    : data.tariffs ? 'Configured BRL rates and flag add-ons. Taxes and fees are outside this estimate.' : 'Disabled. Add a local tariff file to estimate energy charges.';
+  const notice = byId('tariff-notice');
+  const warnings = [];
+  if (data.autoRge && data.months.some(x => x.missingTariff)) warnings.push('An official tariff or flag is pending for part of this period. Affected cost estimates are blank.');
+  if (data.autoRge && data.months.some(x => x.missingTax)) warnings.push('Tax rates are not confirmed for part of this period. The tax-inclusive estimate stays blank; pre-tax costs and measured energy are still available.');
+  notice.textContent = warnings.join(' ');
+  notice.hidden = !warnings.length;
   const target = byId('cost-table');
   target.replaceChildren();
   if (!data.tariffs) return;
   const table = create('table'); const header = create('thead'); const body = create('tbody'); const heading = create('tr');
-  heading.append(...['Month', 'Observed energy', 'Configured flag', 'Estimated cost'].map((h) => create('th', '', h)));
+  heading.append(...['Month', 'Observed energy', 'Flag', 'Estimated pre-tax cost', ...(data.autoRge ? ['Estimated with taxes'] : [])].map((h) => create('th', '', h)));
   header.append(heading);
   for (const item of [...data.months].reverse()) {
     const row = create('tr');
-    row.append(...[item.month, item.observedWh === null ? '—' : `${format(item.observedWh / 1000, 2)} kWh`, item.flag ?? '—', item.estimatedCost === null ? '—' : currency.format(item.estimatedCost)].map((v) => create('td', '', v)));
+    row.append(...[item.month, item.observedWh === null ? '—' : `${format(item.observedWh / 1000, 2)} kWh`, item.flag ?? '—', Number.isFinite(item.estimatedCost) ? currency.format(item.estimatedCost) : '—', ...(data.autoRge ? [Number.isFinite(item.estimatedCostWithTaxes) ? currency.format(item.estimatedCostWithTaxes) : '—'] : [])].map((v) => create('td', '', v)));
     body.append(row);
   }
   table.append(header, body); target.append(table);

@@ -32,7 +32,7 @@
     "rap": true,
     "rh": 0,
     "inputs": 0,
-    "x": 170,
+    "x": 200,
     "y": 100,
     "wires": [
       [
@@ -50,7 +50,7 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 430,
+    "x": 540,
     "y": 100,
     "wires": []
   },
@@ -63,8 +63,8 @@
     "method": "get",
     "upload": false,
     "skipBodyParsing": false,
-    "x": 170,
-    "y": 200,
+    "x": 200,
+    "y": 220,
     "wires": [
       [
         "a7e4b10c4200f00a"
@@ -80,8 +80,8 @@
     "method": "get",
     "upload": false,
     "skipBodyParsing": false,
-    "x": 170,
-    "y": 250,
+    "x": 200,
+    "y": 270,
     "wires": [
       [
         "a7e4b10c4200f00a"
@@ -97,8 +97,8 @@
     "method": "get",
     "upload": false,
     "skipBodyParsing": false,
-    "x": 170,
-    "y": 300,
+    "x": 200,
+    "y": 320,
     "wires": [
       [
         "a7e4b10c4200f00a"
@@ -114,8 +114,8 @@
     "method": "get",
     "upload": false,
     "skipBodyParsing": false,
-    "x": 170,
-    "y": 350,
+    "x": 200,
+    "y": 370,
     "wires": [
       [
         "a7e4b10c4200f00a"
@@ -132,8 +132,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 440,
-    "y": 260,
+    "x": 560,
+    "y": 295,
     "wires": [
       [
         "a7e4b10c4200f00b"
@@ -147,8 +147,84 @@
     "name": "Dashboard response",
     "statusCode": "",
     "headers": {},
-    "x": 720,
-    "y": 260,
+    "x": 930,
+    "y": 295,
+    "wires": []
+  },
+  {
+    "id": "a7e4b10c4200f00c",
+    "type": "inject",
+    "z": "a7e4b10c4200f001",
+    "name": "Refresh official RGE rates",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "3600",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 4,
+    "payload": "",
+    "payloadType": "date",
+    "x": 200,
+    "y": 500,
+    "wires": [
+      [
+        "a7e4b10c4200f00d"
+      ]
+    ]
+  },
+  {
+    "id": "a7e4b10c4200f00d",
+    "type": "function",
+    "z": "a7e4b10c4200f001",
+    "name": "Refresh official RGE rates",
+    "func": "try {\n    const ok = await global.get(\"energyService\").refreshTariffs();\n    node.status({fill:ok ? 'green' : 'grey', shape:'dot', text:ok ? 'complete' : 'disabled, pending or no new event'});\n} catch {\n    node.status({fill:'yellow', shape:'ring', text:'optional service unavailable'});\n}\nreturn null;",
+    "outputs": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 560,
+    "y": 500,
+    "wires": []
+  },
+  {
+    "id": "a7e4b10c4200f00e",
+    "type": "inject",
+    "z": "a7e4b10c4200f001",
+    "name": "Check meter silence",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "15",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 1,
+    "payload": "",
+    "payloadType": "date",
+    "x": 200,
+    "y": 580,
+    "wires": [
+      [
+        "a7e4b10c4200f00f"
+      ]
+    ]
+  },
+  {
+    "id": "a7e4b10c4200f00f",
+    "type": "function",
+    "z": "a7e4b10c4200f001",
+    "name": "Check meter silence",
+    "func": "try {\n    const ok = await global.get(\"energyService\").checkSilence();\n    node.status({fill:ok ? 'green' : 'grey', shape:'dot', text:ok ? 'complete' : 'disabled, pending or no new event'});\n} catch {\n    node.status({fill:'yellow', shape:'ring', text:'optional service unavailable'});\n}\nreturn null;",
+    "outputs": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 560,
+    "y": 580,
     "wires": []
   }
 ]

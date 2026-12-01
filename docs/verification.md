@@ -56,3 +56,11 @@ The tests assert authentication and input rejection, the seven-day report densit
 An SSH probe to the existing deployment reached the configured host but returned `Permission denied (publickey,password,keyboard-interactive)`. Local firmware plus saved flow/configuration and dashboard code were inspected for the source observations. The live flow, effective running settings and physical hardware could not be verified. Tests used independent synthetic services. The repository is local for review.
 
 The Git review checked all tracked paths and blobs, the proprietary-source credential candidates available locally, template and fixture ownership, the single-commit author metadata, and the absence of remotes, runtime files or private datasets. The PNGs were reviewed visually and byte-checked for ancillary chunks.
+
+## Optional tariff and silence regression
+
+```sh
+node --test tests/optional-services.cjs
+```
+
+These tests exercise dated official rates, incomplete tax tables, recovery of prior cost estimates, stale-source cache retention, and the five-minute silence alert using synthetic meter input and mocked notification receipts. The fixture does not send live notifications.
